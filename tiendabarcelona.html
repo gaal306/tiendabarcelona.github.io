@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tienda Barça FUT — Comprar/Vender Merch</title>
+  <style>
+    :root{--bg:#0b1630;--card:#0f2548;--accent:#a3002f;--accent2:#ffcb05;--muted:#bfc9d9}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;background:linear-gradient(180deg,var(--bg),#041025);color:#fff;}
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid rgba(255,255,255,0.04)}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:48px;height:48px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:800;color:#041025}
+    .title{font-size:18px;font-weight:700}
+    .nav{display:flex;gap:12px;align-items:center}
+    .btn{background:transparent;border:1px solid rgba(255,255,255,0.08);padding:8px 12px;border-radius:8px;color:var(--muted);cursor:pointer}
+    .btn.primary{background:var(--accent);border-color:transparent;color:white}
+    main{display:grid;grid-template-columns:320px 1fr;gap:20px;padding:24px}
+    /* Sidebar */
+    .sidebar{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:16px;border-radius:12px}
+    .search{display:flex;gap:8px;margin-bottom:12px}
+    input[type=text]{flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:#fff}
+    .filters{display:flex;flex-direction:column;gap:8px}
+    .filter-group{margin:8px 0}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    select,input[type=number]{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:#fff}
+    /* Products */
+    .catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+    .card{background:var(--card);padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+    .product-img{height:160px;border-radius:8px;background-size:cover;background-position:center;margin-bottom:10px}
+    .p-title{font-weight:700}
+    .p-meta{font-size:13px;color:var(--muted);margin:6px 0}
+    .p-actions{display:flex;gap:8px}
+    .price{font-weight:800;color:var(--accent2)}
+    /* Cart */
+    .cart-drawer{position:fixed;right:18px;bottom:18px;background:linear-gradient(180deg,#0f2b4a, #062033);padding:12px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.6);width:320px;border:1px solid rgba(255,255,255,0.04)}
+    .cart-items{max-height:260px;overflow:auto;margin:8px 0}
+    .cart-item{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,0.03)}
+    .small{font-size:13px;color:var(--muted)}
+    footer{padding:18px;text-align:center;color:var(--muted)}
+    /* Modal */
+    .modal{position:fixed;inset:0;background:rgba(4,6,12,0.6);display:none;align-items:center;justify-content:center;padding:24px}
+    .modal .panel{background:#07122a;padding:18px;border-radius:12px;max-width:720px;width:100%}
+    form.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .full{grid-column:1/-1}
+    .tag{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.03);font-size:12px}
+    .hero{display:flex;gap:18px;align-items:center;padding:18px;border-radius:12px;background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));margin-bottom:12px}
+    .hero-left{flex:1}
+    .hero-cta{display:flex;gap:8px;margin-top:12px}
+    @media(max-width:900px){main{grid-template-columns:1fr;padding:12px} .sidebar{order:2} .hero{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">B</div>
+      <div>
+        <div class="title">Tienda Barça FUT</div>
+        <div class="small">Compra, vende e intercambia camisetas y merchandising</div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn" id="openSell">Vender</button>
+      <button class="btn" id="openLogin">Mi cuenta</button>
+      <button class="btn primary" id="viewCart">Carrito (<span id="cartCount">0</span>)</button>
+    </div>
+  </header>
+
+  <main>
+    <aside class="sidebar">
+      <div class="hero">
+        <div class="hero-left">
+          <div style="font-weight:800">Barça Fan Store</div>
+          <div class="small">Camisetas, sudaderas, accesorios y ofertas especiales</div>
+          <div class="hero-cta">
+            <button class="btn primary" id="exploreAll">Explorar</button>
+            <button class="btn" id="latest">Nuevos</button>
+          </div>
+        </div>
+        <div style="width:96px;height:96px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:900;color:#041025">BARÇA</div>
+      </div>
+
+      <div class="search">
+        <input type="text" id="q" placeholder="Buscar producto, jugador, año...">
+        <button class="btn" id="doSearch">Ir</button>
+      </div>
+
+      <div class="filters">
+        <div class="filter-group">
+          <label>Tipo</label>
+          <select id="typeFilter">
+            <option value="">Todos</option>
+            <option value="camiseta">Camiseta</option>
+            <option value="sudadera">Sudadera</option>
+            <option value="accesorio">Accesorio</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Precio (máx)</label>
+          <input type="number" id="priceMax" placeholder="Ej. 2000" />
+        </div>
+        <div class="filter-group">
+          <label>Talla</label>
+          <select id="sizeFilter">
+            <option value="">Todas</option>
+            <option>XS</option>
+            <option>S</option>
+            <option>M</option>
+            <option>L</option>
+            <option>XL</option>
+          </select>
+        </div>
+        <div style="margin-top:8px;display:flex;gap:8px">
+          <button class="btn" id="clearFilters">Limpiar</button>
+          <button class="btn primary" id="applyFilters">Aplicar</button>
+        </div>
+      </div>
+    </aside>
+
+    <section>
+      <div id="mainContent">
+        <div class="small" style="margin-bottom:10px">Resultados: <span id="resultCount">0</span></div>
+        <div class="catalog" id="catalog"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="cart-drawer" id="cartDrawer" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-weight:800">Carrito</div>
+      <div class="small" id="cartTotalStr">$0.00</div>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn" id="clearCart">Vaciar</button>
+      <button class="btn primary" id="checkout">Pagar</button>
+    </div>
+  </div>
+
+  <footer>
+    Creado por Tienda Barça FUT • Demo local — Guarda este archivo como <strong>tienda-barca.html</strong> y ábrelo en tu navegador. Para verlo dentro de Figma, sube a un hosting y usa un plugin de "embed".
+  </footer>
+
+  <!-- Modal: Vender / Login / Producto -->
+  <div class="modal" id="modal">
+    <div class="panel" id="modalPanel"></div>
+  </div>
+
+  <script>
+    // Demo data (si localStorage vacío)
+    const demoProducts = [
+      {id: 'p1', title: 'Camiseta Barça 2024/25 - Titular', type: 'camiseta', size: 'M', price: 2499, desc:'Camiseta oficial réplica 2024/25, con escudo bordado.', img: '', condition:'Nueva'},
+      {id: 'p2', title: 'Camiseta Barça 2020 - Retro', type: 'camiseta', size: 'L', price: 1299, desc:'Edición retro, usado en buen estado.', img: '', condition:'Usada'},
+      {id: 'p3', title: 'Sudadera Barça Crest', type: 'sudadera', size: 'XL', price: 1799, desc:'Sudadera con capucha, logo estampado.', img: '', condition:'Nueva'},
+      {id: 'p4', title: 'Bufanda Barça - Edición Fan', type: 'accesorio', size:'-', price: 349, desc:'Bufanda de punto, ideal para partidos.', img:'', condition:'Nueva'},
+    ];
+
+    // Utilities
+    const $ = (id)=>document.getElementById(id);
+    function priceFmt(v){return '$' + Number(v).toLocaleString('es-MX')}
+
+    // Storage keys
+    const K_PRODUCTS = 'tienda_barca_products_v1';
+    const K_CART = 'tienda_barca_cart_v1';
+
+    // Initialize
+    function loadProducts(){
+      const raw = localStorage.getItem(K_PRODUCTS);
+      if(!raw){ localStorage.setItem(K_PRODUCTS, JSON.stringify(demoProducts)); return demoProducts; }
+      try{ return JSON.parse(raw);}catch(e){ localStorage.setItem(K_PRODUCTS, JSON.stringify(demoProducts)); return demoProducts; }
+    }
+    function saveProducts(arr){ localStorage.setItem(K_PRODUCTS, JSON.stringify(arr)); }
+
+    let products = loadProducts();
+
+    // Cart
+    function loadCart(){ try{ return JSON.parse(localStorage.getItem(K_CART) || '[]'); }catch(e){ return []; } }
+    function saveCart(c){ localStorage.setItem(K_CART, JSON.stringify(c)); }
+    let cart = loadCart();
+
+    function renderCatalog(list){
+      const el = $('catalog'); el.innerHTML='';
+      list.forEach(p=>{
+        const card = document.createElement('div'); card.className='card';
+        const img = document.createElement('div'); img.className='product-img';
+        // simple gradient placeholder with product initials
+        img.style.background = `linear-gradient(135deg, rgba(163,0,47,0.9), rgba(255,203,5,0.85)), url('data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"600\" height=\"400\"><rect width=\"100%\" height=\"100%\" fill=\"%23041225\"/><text x=\"50%\" y=\"50%\" fill=\"%23ffcb05\" font-size=36 font-family=Arial text-anchor=middle dominant-baseline=middle'>${p.title.split(' ')[0]}</text></svg>')})`;
+        card.appendChild(img);
+        const t = document.createElement('div'); t.className='p-title'; t.textContent = p.title; card.appendChild(t);
+        const m = document.createElement('div'); m.className='p-meta'; m.innerHTML = `${p.type} • Talla: ${p.size} • <span class="price">${priceFmt(p.price)}</span>`; card.appendChild(m);
+        const actions = document.createElement('div'); actions.className='p-actions';
+        const buy = document.createElement('button'); buy.className='btn primary'; buy.textContent='Comprar'; buy.onclick = ()=>addToCart(p.id);
+        const view = document.createElement('button'); view.className='btn'; view.textContent='Ver'; view.onclick = ()=>openProduct(p.id);
+        actions.appendChild(buy); actions.appendChild(view); card.appendChild(actions);
+        el.appendChild(card);
+      });
+      $('resultCount').textContent = list.length;
+    }
+
+    function refresh(){ products = loadProducts(); renderCatalog(products); updateCartUI(); }
+
+    // Filters & search
+    function applyFilters(){
+      const q = $('q').value.toLowerCase();
+      const type = $('typeFilter').value;
+      const maxp = Number($('priceMax').value) || Infinity;
+      const size = $('sizeFilter').value;
+      const filtered = products.filter(p=>{
+        if(type && p.type !== type) return false;
+        if(size && p.size !== size) return false;
+        if(p.price > maxp) return false;
+        if(q && !(p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q))) return false;
+        return true;
+      });
+      renderCatalog(filtered);
+    }
+
+    // Cart functions
+    function addToCart(id){
+      const prod = products.find(x=>x.id===id); if(!prod) return alert('Producto no encontrado');
+      const found = cart.find(i=>i.id===id);
+      if(found) found.qty += 1; else cart.push({id:id, qty:1});
+      saveCart(cart); updateCartUI(); alert('Añadido al carrito')
+    }
+    function updateCartUI(){
+      $('cartCount').textContent = cart.reduce((s,i)=>s+i.qty,0);
+      const items = $('cartItems'); items.innerHTML='';
+      let total = 0;
+      cart.forEach(ci=>{
+        const p = products.find(pp=>pp.id===ci.id);
+        const row = document.createElement('div'); row.className='cart-item';
+        row.innerHTML = `<div style="flex:1"><div style="font-weight:700">${p.title}</div><div class="small">${p.size} • ${p.condition}</div></div><div style="text-align:right"><div class="small">${priceFmt(p.price)}</div><div class="small">x${ci.qty}</div></div>`;
+        items.appendChild(row);
+        total += p.price * ci.qty;
+      });
+      $('cartTotalStr').textContent = priceFmt(total);
+    }
+
+    function clearCart(){ cart=[]; saveCart(cart); updateCartUI(); }
+
+    // Modal helpers
+    function openModal(html){ $('modalPanel').innerHTML = html; $('modal').style.display='flex'; }
+    function closeModal(){ $('modalPanel').innerHTML=''; $('modal').style.display='none'; }
+    document.getElementById('modal').addEventListener('click', (e)=>{ if(e.target.id==='modal') closeModal(); });
+
+    // Product view
+    function openProduct(id){ const p = products.find(x=>x.id===id); if(!p) return; const html = `
+      <div style=\"display:flex;gap:12px;align-items:flex-start\">\n        <div style=\"flex:1\">\n          <div style=\"height:260px;border-radius:8px;background:linear-gradient(135deg, rgba(163,0,47,0.9), rgba(255,203,5,0.85))\"></div>\n        </div>\n        <div style=\"flex:1\">\n          <h2 style=\"margin:0\">${p.title}</h2>\n          <div class=\"small\">${p.type} • Talla: ${p.size} • ${p.condition}</div>\n          <div style=\"margin-top:12px;font-weight:800;color:var(--accent2)\">${priceFmt(p.price)}</div>\n          <p style=\"margin-top:12px;color:var(--muted)\">${p.desc}</p>\n          <div style=\"display:flex;gap:8px;margin-top:14px\">\n            <button class=\"btn primary\" id=\"buyNow\">Comprar</button>\n            <button class=\"btn\" id=\"msgSeller\">Contactar vendedor</button>\n          </div>\n        </div>\n      </div>`;
+      openModal(html);
+      setTimeout(()=>{
+        document.getElementById('buyNow').onclick = ()=>{ addToCart(id); closeModal(); };
+        document.getElementById('msgSeller').onclick = ()=>{ alert('Función de mensajería demo: en una versión real se abriría chat o email.'); };
+      },50);
+    }
+
+    // Sell form
+    function openSellForm(){
+      const html = `
+        <h3>Vender un artículo</h3>
+        <form id=\"sellForm\">\n          <div class=\"grid\">\n            <input name=\"title\" placeholder=\"Título (ej: Camiseta Barça 2018)\" class=\"full\" required />\n            <input name=\"type\" placeholder=\"Tipo (camiseta / sudadera / accesorio)\" required />\n            <input name=\"size\" placeholder=\"Talla (M / L / XL / -)\" />\n            <input name=\"price\" placeholder=\"Precio en MXN\" type=\"number\" required />\n            <input name=\"condition\" placeholder=\"Condición (Nueva / Usada)\" />\n            <textarea class=\"full\" name=\"desc\" placeholder=\"Descripción\" rows=4></textarea>\n            <div class=\"full\" style=\"display:flex;gap:8px;justify-content:flex-end\">\n              <button type=\"button\" class=\"btn\" id=\"cancelSell\">Cancelar</button>\n              <button type=\"submit\" class=\"btn primary\">Publicar</button>\n            </div>\n          </div>\n        </form>`;
+      openModal(html);
+      setTimeout(()=>{
+        document.getElementById('cancelSell').onclick = closeModal;
+        document.getElementById('sellForm').onsubmit = (e)=>{
+          e.preventDefault(); const fd = new FormData(e.target);
+          const newP = { id: 'p' + Date.now(), title: fd.get('title'), type: fd.get('type'), size: fd.get('size')||'-', price: Number(fd.get('price'))||0, desc: fd.get('desc')||'', condition: fd.get('condition')||'Nueva' };
+          products.push(newP); saveProducts(products); closeModal(); refresh(); alert('Tu artículo se publicó en la tienda (local demo).');
+        };
+      },50);
+    }
+
+    // Login / account (demo local)
+    function openLogin(){
+      const html = `\n        <h3>Mi cuenta (demo)</h3>\n        <div class=\"small\">En esta demo la cuenta se guarda localmente en tu navegador.</div>\n        <form id=\"acctForm\" style=\"margin-top:12px\">\n          <input name=\"name\" placeholder=\"Nombre\" required />\n          <input name=\"email\" placeholder=\"Email\" type=\"email\" required />\n          <div style=\"display:flex;gap:8px;justify-content:flex-end;margin-top:8px\">\n            <button type=\"button\" class=\"btn\" id=\"closeAcct\">Cerrar</button>\n            <button class=\"btn primary\">Guardar</button>\n          </div>\n        </form>`;
+      openModal(html);
+      setTimeout(()=>{
+        document.getElementById('closeAcct').onclick = closeModal;
+        document.getElementById('acctForm').onsubmit = (e)=>{ e.preventDefault(); const fd = new FormData(e.target); localStorage.setItem('tienda_barca_user', JSON.stringify({name:fd.get('name'), email:fd.get('email')})); alert('Datos guardados localmente'); closeModal(); };
+      },50);
+    }
+
+    // Checkout (demo)
+    function checkoutAction(){
+      if(cart.length===0) return alert('Tu carrito está vacío');
+      // In a real app here you'd call pasarela de pagos
+      const html = `\n        <h3>Pago demo</h3>\n        <div class=\"small\">Esto es una demostración: no se realiza ningún cobro.</div>\n        <div style=\"margin-top:12px\">Total: <strong>${priceFmt(cart.reduce((s,it)=>s + (products.find(p=>p.id===it.id).price * it.qty),0))}</strong></div>\n        <div style=\"display:flex;gap:8px;justify-content:flex-end;margin-top:12px\">\n          <button class=\"btn\" id=\"cancelPay\">Cancelar</button>\n          <button class=\"btn primary\" id=\"confirmPay\">Confirmar pago</button>\n        </div>`;
+      openModal(html);
+      setTimeout(()=>{
+        document.getElementById('cancelPay').onclick = closeModal;
+        document.getElementById('confirmPay').onclick = ()=>{ clearCart(); closeModal(); alert('Pago simulado: Pedido creado. En una app real recibirías confirmación por email.'); };
+      },50);
+    }
+
+    // Init events
+    document.getElementById('applyFilters').onclick = applyFilters;
+    document.getElementById('doSearch').onclick = applyFilters;
+    document.getElementById('clearFilters').onclick = ()=>{ $('q').value=''; $('typeFilter').value=''; $('priceMax').value=''; $('sizeFilter').value=''; refresh(); };
+    document.getElementById('openSell').onclick = openSellForm;
+    document.getElementById('openLogin').onclick = openLogin;
+    document.getElementById('viewCart').onclick = ()=>{ const d = $('cartDrawer'); d.style.display = d.style.display==='none'?'block':'none'; };
+    document.getElementById('clearCart').onclick = ()=>{ if(confirm('Vaciar carrito?')) clearCart(); };
+    document.getElementById('checkout').onclick = checkoutAction;
+    document.getElementById('exploreAll').onclick = ()=>{ $('q').value=''; $('typeFilter').value=''; $('priceMax').value=''; $('sizeFilter').value=''; refresh(); };
+    document.getElementById('latest').onclick = ()=>{ products = products.sort((a,b)=>b.id.localeCompare(a.id)); saveProducts(products); refresh(); };
+
+    // initial render
+    refresh();
+
+    // small UX: close modal on ESC
+    window.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeModal(); });
+  </script>
+</body>
+</html>
